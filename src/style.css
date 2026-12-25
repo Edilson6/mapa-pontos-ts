@@ -28,3 +28,5 @@ button.secundario { background: #e4e7eb; color: #1f2933; }
 @media (max-width: 800px) {
   .layout { grid-template-columns: 1fr; }
 }
+
+.erro-geral { margin: 0.75rem 1.5rem 0; padding: 0.5rem 0.75rem; background: #ffebee; color: #c62828; border-radius: 4px; }
