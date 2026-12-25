@@ -7,3 +7,5 @@ export interface Ponto {
 }
 
 export type NovoPonto = Omit<Ponto, 'id'>;
+
+export type NivelRadiacao = 'Normal' | 'Elevado' | 'Perigo';
