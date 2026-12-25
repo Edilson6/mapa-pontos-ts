@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Ponto } from '../types';
+import { classificarDose, corParaNivel } from '../radiacao';
 
 const props = defineProps<{ pontos: Ponto[] }>();
 const emit = defineEmits<{
@@ -12,13 +13,6 @@ const emit = defineEmits<{
 const contentor = ref<HTMLDivElement | null>(null);
 let mapa: L.Map | null = null;
 let camada: L.LayerGroup | null = null;
-
-// Classificação ilustrativa, não substitui os limites oficiais de proteção radiológica.
-function corDose(dose: number): string {
-  if (dose < 0.1) return '#2e7d32';
-  if (dose < 0.3) return '#f9a825';
-  return '#c62828';
-}
 
 function escapar(texto: string): string {
   return texto.replace(/[&<>"']/g, (c) =>
@@ -31,14 +25,15 @@ function desenhar(): void {
   const grupo = camada;
   grupo.clearLayers();
   for (const p of props.pontos) {
+    const nivel = classificarDose(p.doseUsvH);
     L.circleMarker([p.latitude, p.longitude], {
       radius: 8,
       color: '#333',
       weight: 1,
-      fillColor: corDose(p.doseUsvH),
+      fillColor: corParaNivel(nivel),
       fillOpacity: 0.9,
     })
-      .bindPopup(`<strong>${escapar(p.nome)}</strong><br>${p.doseUsvH} µSv/h`)
+      .bindPopup(`<strong>${escapar(p.nome)}</strong><br>${p.doseUsvH} µSv/h · ${nivel}`)
       .addTo(grupo);
   }
 }
